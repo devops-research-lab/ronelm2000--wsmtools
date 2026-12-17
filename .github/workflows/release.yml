@@ -1,16 +1,7 @@
 name: Release Cadence
-
-on:
-  push:
-    # Sequence of patterns matched against refs/tags
-    tags:
-      - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
-
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
     steps:
     - name: Checkout
       uses: actions/checkout@v3
@@ -21,12 +12,17 @@ jobs:
     - name: Install dependencies
       run: dotnet restore
     - name: Publish
-      run: |
-        dotnet publish ./MontageWeissTools/Montage.Weiss.Tools.csproj -c Release -r win-x64 -o publish -p:PublishSingleFile=true -p:PublishTrimmed=false --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true
+      run: 'dotnet publish ./MontageWeissTools/Montage.Weiss.Tools.csproj -c Release -r win-x64 -o publish -p:PublishSingleFile=true -p:PublishTrimmed=false --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true
+
         dotnet publish ./MontageWeissTools/Montage.Weiss.Tools.csproj -c Release -r linux-x64 -o publish -p:PublishSingleFile=true -p:PublishTrimmed=false --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true
+
         cd ./publish
+
         zip ../wsmtools-win-x64.zip ./wstools.exe
+
         zip ../wsmtools-linux-x64.zip ./wstools
+
+        '
     - name: Release
       uses: softprops/action-gh-release@v1
       if: startsWith(github.ref, 'refs/tags/') && ${{ !env.ACT }}
@@ -34,6 +30,8 @@ jobs:
         prerelease: true
         generate_release_notes: true
         draft: true
-        files: |
-          wsmtools-win-x64.zip
-          wsmtools-linux-x64.zip
+        files: 'wsmtools-win-x64.zip
+
+          wsmtools-linux-x64.zip'
+'on':
+  workflow_dispatch: null
